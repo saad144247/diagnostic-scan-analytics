@@ -69,7 +69,8 @@ diagnostic-scan-analytics/
         │   ├── OverlayViewer.tsx
         │   └── LatencyMetricsPanel.tsx
         ├── lib/api.ts
-        └── types/diagnostic.ts```
+        └── types/diagnostic.ts
+```
 
 
 API Endpoints
