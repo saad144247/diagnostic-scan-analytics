@@ -97,3 +97,11 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 npm run dev
 Disclaimer
 This project is a computer vision and software engineering demonstration built for research and portfolio showcase purposes. It is not a certified medical device and should not be used for clinical diagnosis or patient care decisions.
 
+
+
+## How It Works
+
+1. **Upload & Validation:** The user picks `Chest X-Ray` or `Brain MRI` and uploads an image (`PNG`, `JPEG`, `BMP`, `WebP`) in the Next.js portal.
+2. **Async Preprocessing:** `POST /api/v1/predict` checks file size and type, then runs `preprocess_scan_async` in an executor thread to decode the image, apply CLAHE contrast normalization, resize to `224x224`, and normalize into an `(1, 3, 224, 224)` `float32` NCHW tensor.
+3. **Model & Grad-CAM Execution:** The backend sends the base64-encoded tensor over async HTTP to `/infer`, where the model computes class probabilities and spatial Grad-CAM weights on the final feature stage.
+4. **Overlay & Telemetry Response:** The backend blends the heatmap over the resized scan with high-activation contours, records per-stage latency in milliseconds, and returns JSON to the UI.
