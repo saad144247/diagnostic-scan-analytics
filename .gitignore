@@ -1,0 +1,43 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment variables
+.env
+*.local
+
+# Model artifacts & sample scans
+inference/artifacts/*.onnx
+inference/artifacts/*.pt
+backend/artifacts/*.onnx
+backend/artifacts/*.pt
+*.png
+*.jpg
+*.jpeg
+*.dcm
+*.nii
+*.nii.gz
+
+# Next.js / Node.js
+frontend/.next/
+frontend/out/
+frontend/node_modules/
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/.pnpm-debug.log*
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

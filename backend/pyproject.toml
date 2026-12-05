@@ -1,0 +1,20 @@
+[project]
+name = "diagnostic-scan-backend"
+version = "0.1.0"
+description = "Asynchronous FastAPI diagnostic scan analytics gateway and image preprocessing service"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx>=0.28.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+    "numpy>=2.1.0",
+    "opencv-python-headless>=4.10.0",
+    "pillow>=11.0.0",
+    "python-multipart>=0.0.12",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"

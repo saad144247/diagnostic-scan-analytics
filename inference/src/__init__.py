@@ -1,0 +1,1 @@
+"""PyTorch model definition, ONNX export, and Grad-CAM inference engine."""

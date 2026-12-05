@@ -1,0 +1,77 @@
+services:
+  inference:
+    build:
+      context: .
+      dockerfile: inference/Dockerfile
+    container_name: diagnostic-inference-service
+    environment:
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - MODEL_INPUT_SIZE=${MODEL_INPUT_SIZE:-224}
+      - MODEL_ARTIFACT_DIR=/app/artifacts
+      - ONNX_MODEL_PATH=/app/artifacts/diagnostic_resnet_lite.onnx
+      - PYTORCH_WEIGHTS_PATH=/app/artifacts/diagnostic_resnet_lite.pt
+      - ONNX_INTRA_OP_THREADS=${ONNX_INTRA_OP_THREADS:-4}
+      - ONNX_INTER_OP_THREADS=${ONNX_INTER_OP_THREADS:-1}
+      - GRADCAM_ALPHA=${GRADCAM_ALPHA:-0.45}
+    volumes:
+      - model_artifacts:/app/artifacts
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: diagnostic-backend-api
+    environment:
+      - APP_ENV=${APP_ENV:-production}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - BACKEND_HOST=${BACKEND_HOST:-0.0.0.0}
+      - BACKEND_PORT=${BACKEND_PORT:-8000}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      - MAX_UPLOAD_SIZE_MB=${MAX_UPLOAD_SIZE_MB:-25}
+      - INFERENCE_TIMEOUT_SECONDS=${INFERENCE_TIMEOUT_SECONDS:-15.0}
+      - INFERENCE_SERVICE_URL=http://inference:8001
+      - MODEL_INPUT_SIZE=${MODEL_INPUT_SIZE:-224}
+      - GRADCAM_ALPHA=${GRADCAM_ALPHA:-0.45}
+    volumes:
+      - model_artifacts:/app/artifacts
+    ports:
+      - "8000:8000"
+    depends_on:
+      inference:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    container_name: diagnostic-nextjs-ui
+    environment:
+      - NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+      - NODE_ENV=production
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  model_artifacts:
