@@ -5,7 +5,7 @@ import type {
 } from "@/types/diagnostic";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "") || "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "") || "";
 
 export async function fetchBackendHealth(): Promise<HealthStatusResponse> {
   const response = await fetch(`${API_BASE_URL}/api/v1/health`, {
